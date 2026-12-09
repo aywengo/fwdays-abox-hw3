@@ -1,0 +1,55 @@
+{
+  "entries": [
+    {
+      "name": "ate-controller",
+      "kind": "service",
+      "text": "blast_radius:0.75 severity:critical tier:1 dependents:4 team:substrate-platform domain:agent-runtime namespace:ate-system ate-controller in namespace ate-system is the Agent Substrate Kubernetes operator (source: agent-substrate/substrate cmd/atecontroller, container image ghcr.io/agent-substrate/substrate/atecontroller). Reconciles agent workloads and talks to ate-api-server. Failure symptoms: ErrImagePull, ImagePullBackOff, CrashLoopBackOff.",
+      "attrs": {
+        "blast_radius": "0.75",
+        "severity": "critical",
+        "tier": "1",
+        "dependents": "4",
+        "team": "substrate-platform",
+        "domain": "agent-runtime",
+        "namespace": "ate-system",
+        "repo": "agent-substrate/substrate",
+        "image": "ghcr.io/agent-substrate/substrate/atecontroller"
+      },
+      "links": [
+        { "rel": "calls", "to": "ate-api-server" }
+      ]
+    },
+    {
+      "name": "ate-api-server",
+      "kind": "service",
+      "text": "blast_radius:0.85 severity:critical tier:1 dependents:8 team:substrate-platform domain:agent-runtime namespace:ate-system ate-api-server in namespace ate-system is the Agent Substrate control-plane API server (source: agent-substrate/substrate). Serves agent lifecycle APIs called by ate-controller and clients.",
+      "attrs": {
+        "blast_radius": "0.85",
+        "severity": "critical",
+        "tier": "1",
+        "dependents": "8",
+        "team": "substrate-platform",
+        "domain": "agent-runtime",
+        "namespace": "ate-system",
+        "repo": "agent-substrate/substrate"
+      }
+    },
+    {
+      "name": "hw3-demo-api",
+      "kind": "service",
+      "text": "blast_radius:0.65 severity:critical tier:1 dependents:3 team:platform-sre domain:hw3-demo namespace:hw3-demo hw3-demo-api in namespace hw3-demo is the Homework 3 demonstration workload used to verify live alwayson event ingestion and x-ray multi-tenant memory persistence. Calls ate-api-server. Failure symptoms: ErrImagePull, ImagePullBackOff, Failed.",
+      "attrs": {
+        "blast_radius": "0.65",
+        "severity": "critical",
+        "tier": "1",
+        "dependents": "3",
+        "team": "platform-sre",
+        "domain": "hw3-demo",
+        "namespace": "hw3-demo"
+      },
+      "links": [
+        { "rel": "calls", "to": "ate-api-server" }
+      ]
+    }
+  ]
+}

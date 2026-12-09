@@ -2,6 +2,18 @@
 
 > One command. Full AI infrastructure.
 
+## Fwdays Always-on Agents — Lab 3 Submission
+
+Full architecture diagram, redacted verification transcripts, commands, and memory architecture comparison are documented in **[HOMEWORK3.md](HOMEWORK3.md)**.
+
+- **Task 1 (`abox` `kagent-1.0`):** Provisioned an isolated local `kind` cluster (`abox`, Kubernetes `v1.37.0`) via [bootstrap/cluster.tf](bootstrap/cluster.tf) writing `.local/kubeconfig-abox` (zero `sudo`, leaving host `~/.kube/config` and existing clusters untouched). Flux (`releases-kagent-1.0`) reconciled `agentgateway 1.8.1`, `xray 2.12.0` (`2/2` with native `nomic-embed` 256-dim sidecar), `Agent Substrate 1.0.1`, and `kagent 1.0.1` (`gvisor-default` `WorkerPool` `READY=1/1`). *(Upstream `ego 0.8.3` OCI chart was unavailable on GHCR and is unrelated to `xray`/`alwayson`.)*
+- **Task 2 (Multi-tenant `x-ray` auth):** Configured via the 2 MCP calls on `/mcp/admin` — `tenant_create(tenant="alwayson", name="Always-On Agent")` (`/mcp/t/alwayson`) and `agent_create(agent="alwayson", tenants="alwayson", ttl="30d")` (SHA-256-hashed `xat_...` bearer token) — plus an isolation tenant `team-b`/`agent-b` and bootstrap `admin` token rotation via `agent_rotate`.
+- **Task 3 (`alwayson` remote memory):** Registered `MemoryCell/map-trial-triage-services` (`kind: mental_map`) from [hw3/trial-triage-services.json](hw3/trial-triage-services.json), seeded cluster Secret `alwayson-xray`, and connected `alwayson` with `--mcp-server=xray=http://xray.localtest.me:18080/mcp/t/alwayson` and `--mcp-header="xray:Authorization=Bearer <token>"`.
+- **Task 4 (`remember` / `recall` / `forget` + isolation):** Repeatable lifecycle runner [scripts/run-hw3.sh](scripts/run-hw3.sh) (`./scripts/run-hw3.sh start|verify|stop|clean`) proving keyed and TTL `remember` plus live Warning event/issue persistence as `MemoryCell` CRDs, hybrid HNSW + trigram RRF `recall` and live Gemini (`gemini-3-flash-preview`) `/api/chat` synthesis, cross-tenant isolation (`HTTP 401` on ungranted tenant/admin endpoints and `0` results on `/mcp/t/team-b`), keyed supersede (`Policy v1 -> v2`), and explicit `forget` hard-deleting the `MemoryCell`.
+- **Task 5 (Memory Architecture Comparison):** Concrete engineering comparison of `x-ray 2.12.0` (`abox`) vs `aywengo/claude-memory-compiler` vs Homework 1 (`aywengo/fwdays-agents-homework`, OpenClaw Markdown memory) in [HOMEWORK3.md](HOMEWORK3.md#task-5--engineering-comparison-of-agent-memory-architectures).
+
+---
+
 `make run` gives you a local Kubernetes cluster with everything an AI project needs: an AI-aware API gateway, a sandboxed agent runtime, agent evaluation, and agent memory — ready to use.
 
 ## What's included
